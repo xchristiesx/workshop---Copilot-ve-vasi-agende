@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copilot v pracovní agendě</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: přátelský, věcný materiál po workshopu, jak ho píše Seyfor
+   IDEA: knihovna k vytržení: karta s promptem = štítek, který si člověk odnese
+   PICTURE: velké vstupní pole Copilota s promptem a zeleným podtržením značky
+   COLOUR and TYPE: Sherpa Blue plocha, Lawn Green akcent, Violet sekundární; Sora
+   LAYOUT: tmavý hero přes celou šířku, pod ním pás sekcí s kartami v mřížce */
+:root,:root[data-theme=light],:root[data-theme=dark]{color-scheme:light;
+--bg:#FBFDFC;--ink:#023444;--soft:#F3F5F8;--line:#DCE3E6;--mute:#4A6670;--green:#89E103;--violet:#884DFF;
+--vtext:#6A2FE0;--sherpa:#023444;--hero:#F7F7FA}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Sora,"Century Gothic",system-ui,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+a{color:inherit}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.logo{height:26px;width:auto;display:block;color:var(--ink)}
+header.top{background:var(--hero);color:var(--ink)}
+.top .wrap{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding:18px max(5vw,16px) 0}
+.top small{font-size:13px;color:var(--mute)}
+.hero{background:var(--hero);color:var(--ink);padding-top:clamp(28px,5vw,72px);padding-bottom:clamp(36px,6vw,88px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(28px,5vw,72px);align-items:center}
+h1{font-size:clamp(34px,5vw,52px);line-height:1.05;margin:0 0 22px;font-weight:800;text-wrap:balance}
+.ul{position:relative;white-space:nowrap;display:inline-block}
+.ul svg{position:absolute;left:-4%;bottom:-.32em;width:108%;height:.42em;overflow:visible}
+.lead{font-size:17px;max-width:34em;margin:0 0 28px;color:var(--mute)}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{font-family:inherit;font-weight:600;line-height:1.2;font-size:15px;text-align:center;min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--green);background:var(--green);color:#023444;cursor:pointer;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--ink)}
+.btn:focus-visible,.chip:focus-visible,.nav a:focus-visible,summary:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.btn:hover{filter:brightness(1.05)}
+/* picture */
+.shot{background:#FBFDFC;color:#023444;border-radius:22px;padding:22px;border:1px solid var(--line);box-shadow:0 28px 56px -32px rgba(2,52,68,.35);position:relative}
+.shot .bar{display:flex;gap:8px;align-items:center;font-size:13px;color:#4A6670;margin-bottom:14px}
+.shot .bar b{color:#023444}
+.dot{width:10px;height:10px;border-radius:50%;background:#DCE3E6}
+.files{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.file{font-size:13px;background:#F3F5F8;border-radius:8px;padding:6px 10px}
+.input{border:2px solid var(--green);border-radius:16px;padding:16px 16px 12px;font-size:16px;line-height:1.5}
+.input .tools{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap;align-items:center}
+.k{display:inline-grid;place-items:center;min-width:32px;height:32px;border-radius:50%;border:1.5px solid #C9D3D7;font-weight:700}
+.pill{font-size:13px;border:1.5px solid #C9D3D7;border-radius:999px;padding:5px 12px}
+.pill.on{border-color:var(--violet);color:#6A2FE0}
+.send{margin-left:auto;width:38px;height:38px;border-radius:50%;background:#023444;color:#fff;display:grid;place-items:center}
+.agents{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.agent{flex:1 1 120px;background:#F3F5F8;border-radius:12px;padding:10px 12px;font-size:13px}
+.agent b{display:block;font-size:15px}
+/* nav */
+.nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;gap:6px;overflow-x:auto;padding:10px max(5vw,16px)}
+.nav a{flex:none;text-decoration:none;font-size:15px;font-weight:600;padding:10px 14px;border-radius:999px}
+.nav a:hover{background:var(--soft)}
+h2{font-size:clamp(28px,3.4vw,38px);line-height:1.1;margin:0 0 12px;font-weight:800;text-wrap:balance}
+.intro{max-width:46em;color:var(--mute);margin:0 0 28px}
+.note{font-size:13px;color:var(--mute);margin:-14px 0 24px}
+/* steps */
+.steps{display:grid;gap:16px}
+.step{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:22px;border:1px solid var(--line);border-radius:18px;background:var(--bg)}
+.meta .tool{display:inline-block;font-size:13px;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--soft)}
+.tool.Analyst,.tool.Researcher{color:var(--vtext)}
+.meta h3{font-size:19px;line-height:1.25;margin:10px 0 6px}
+.meta p{margin:0;font-size:14px;color:var(--mute)}
+.pr{border:2px solid var(--green);border-radius:14px;padding:14px 16px;background:var(--soft);white-space:pre-wrap;font-size:15px;line-height:1.55;margin:0 0 10px}
+.pr+.pr{margin-top:10px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.chip{font-family:inherit;font-weight:600;line-height:1.2;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+.chip:hover{border-color:var(--green)}
+.chip.done{border-color:var(--green);background:var(--green);color:#023444}
+.watch{font-size:14px;color:var(--mute);margin:6px 0 0}
+.watch b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:16px}
+.card{border:1px solid var(--line);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:10px;background:var(--bg)}
+.card h3{font-size:18px;line-height:1.25;margin:0}
+.card p{margin:0;font-size:15px;color:var(--mute)}
+.card .row{margin-top:auto}
+.alt{background:var(--soft)}
+.alt .card,.alt .step{background:var(--bg)}
+.featured{border:2px solid var(--violet)}
+.featured .tag{font-size:13px;font-weight:700;color:var(--vtext)}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;font-weight:600;font-size:14px;min-height:44px;display:flex;align-items:center;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:8px;height:8px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .2s;flex:none}
+details[open] summary::before{transform:rotate(45deg)}
+details[open] summary span::after{content:""}
+#skl .card details{margin-top:auto}#skl .card .row{margin-top:0}
+details pre{white-space:pre-wrap;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;background:var(--soft);border-radius:12px;padding:14px;margin:10px 0 0;max-height:360px;overflow:auto}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin:0 0 32px}
+.how div{padding:18px;border-radius:16px;background:var(--bg);border:1px solid var(--line)}
+.how b{display:block;font-size:16px;margin-bottom:4px}
+.how p{margin:0;font-size:15px;color:var(--mute)}
+.rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px;margin:0;padding:0;list-style:none}
+.rules li{font-size:15px;color:var(--mute);background:var(--soft);border-radius:18px;padding:22px}
+.rules li img{display:block;width:52px;height:52px;margin:0 0 12px -6px}
+.rules li b{display:block;font-size:17px;line-height:1.3;margin-bottom:6px;color:var(--ink)}
+footer{background:var(--hero);color:var(--mute);border-top:1px solid var(--line)}
+footer .wrap{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;align-items:center;font-size:14px}
+footer .logo{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#023444;color:#fff;padding:12px 18px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.seg{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:var(--soft);border:1px solid var(--line);margin:0 0 18px;flex-wrap:wrap}
+.seg button{font-family:inherit;font-weight:600;line-height:1.2;font-size:15px;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:transparent;color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:#FBFDFC}
+.seg button:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.vB{display:none}body.wiq .vA{display:none}body.wiq .vB{display:block}
+.note.vA,.note.vB{margin:0 0 24px}
+.dlonly{display:none}.hasdl .dlonly{display:inline-flex}
+@media(max-width:900px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.step{grid-template-columns:minmax(0,1fr);gap:12px}}
+@media(max-width:600px){.shot{padding:16px}.agents .agent:nth-child(3){display:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><svg class="logo" role="img" aria-label="Seyfor" viewBox="0 0 206 62" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" overflow="hidden">
+<defs><clipPath id="lc"><rect x="0" y="0" width="206" height="62" fill="#023444" transform="matrix(1 0 0 1 0 -0.936)"/></clipPath></defs><g clip-path="url(#lc)" transform="matrix(1 0 0 1 0 0.936)"><path d="M88.8 21.269 78.27 21.269 78.27 31.5 88.8 31.5Z" fill="currentColor" transform="translate(61.395 16.772)"/><path d="M29.7 21.187C26.8592 19.9403 23.8255 19.1904 20.731 18.97L17.822 18.729C16.3239 18.7422 14.8723 18.2089 13.739 17.229 12.965 16.4264 12.5419 15.3489 12.563 14.234 12.5533 13.3976 12.7781 12.5752 13.212 11.86 13.6705 11.1325 14.335 10.5578 15.121 10.209 17.2161 9.37478 19.5589 9.41911 21.621 10.332 22.4931 10.7657 23.2241 11.4381 23.729 12.271 24.2361 13.1068 24.4978 14.0685 24.484 15.046L35.613 15.046C35.6737 12.2748 34.967 9.54071 33.571 7.146 32.1703 4.84413 30.1209 3.00727 27.68 1.866 24.7182 0.540108 21.4946-0.0978462 18.251-5.3978e-07 15.1955-0.0720731 12.1592 0.502129 9.341 1.685 6.95814 2.70072 4.9268 4.39507 3.5 6.557 2.07343 8.85722 1.35559 11.5265 1.436 14.232 1.2734 18.0452 2.78581 21.7389 5.576 24.343 8.33933 26.8803 12.0473 28.3577 16.7 28.775L19.609 29.016C21.5687 29.0385 23.4961 29.5179 25.238 30.416 25.7649 30.7351 26.1971 31.1891 26.49 31.731 26.7836 32.275 26.9278 32.8871 26.908 33.505 26.9334 34.4808 26.6148 35.4344 26.008 36.199 25.3204 37.0117 24.4201 37.6169 23.408 37.947 22.0835 38.3932 20.6912 38.604 19.294 38.57 17.7341 38.6206 16.1794 38.3662 14.717 37.821 13.6301 37.4106 12.692 36.6823 12.025 35.731 11.4316 34.8563 11.1177 33.822 11.125 32.765L0 32.765C-0.0507286 35.5748 0.713385 38.3391 2.2 40.724 3.78752 43.1392 6.04701 45.0372 8.7 46.184 12.0497 47.6112 15.6695 48.2936 19.309 48.184 22.7491 48.2732 26.171 47.6572 29.364 46.374 31.9551 45.3204 34.189 43.5446 35.8 41.258 37.329 38.9709 38.1171 36.2685 38.057 33.518 38.1429 30.8468 37.362 28.2196 35.831 26.029 34.2454 23.9083 32.1315 22.2405 29.7 21.192" fill="currentColor" transform="matrix(1 0 0 1 0 0.09)"/><path d="M33.9 21.789C34.0279 21.0303 34.2374 20.2876 34.525 19.574 35.0086 18.2924 35.8855 17.1967 37.03 16.444 38.1937 15.7383 39.5355 15.3815 40.896 15.416 43.6379 15.2409 46.1484 16.9506 46.99 19.566 47.2566 20.2827 47.4486 21.0249 47.563 21.781ZM50.235 8.789C47.4336 7.05744 44.1848 6.18803 40.893 6.289 38.3425 6.24638 35.8121 6.74714 33.47 7.758 31.367 8.6759 29.4808 10.0262 27.934 11.721 26.4237 13.3884 25.2462 15.3293 24.465 17.439 23.6651 19.5859 23.2609 21.86 23.272 24.151L23.272 25.4C23.2728 29.9385 24.9461 34.3175 27.972 37.7 29.5392 39.4353 31.4576 40.8172 33.6 41.754 36.0213 42.7937 38.6364 43.3051 41.271 43.254 43.9418 43.3069 46.5919 42.7744 49.035 41.694 51.2027 40.7147 53.1092 39.2385 54.6 37.385 56.0593 35.5654 57.0668 33.426 57.54 31.142L47.281 31.142C46.834 32.0934 46.0764 32.8644 45.133 33.328 43.9312 33.9128 42.6035 34.1914 41.268 34.139 39.7443 34.207 38.2353 33.8154 36.937 33.015 35.7946 32.2304 34.9288 31.1053 34.463 29.8 34.2298 29.1836 34.0518 28.5478 33.931 27.9L58.153 27.9 58.153 24.286C58.1809 21.2022 57.481 18.1554 56.11 15.393 54.7858 12.6991 52.7535 10.4162 50.231 8.789Z" fill="currentColor" transform="translate(18.251 5.024)"/><path d="M62.948 31.964 61.829 31.964 54.909 7 43.649 7 53.609 40.7 61.02 40.7 60.781 41.762C60.6398 42.5992 60.3236 43.3973 59.853 44.104 59.4456 44.6524 58.8866 45.0695 58.245 45.304 57.4701 45.5731 56.653 45.7005 55.833 45.68L47.975 45.68 47.975 55.18 54.594 55.18C57.2818 55.2588 59.965 54.9111 62.544 54.15 64.4877 53.5342 66.1802 52.3064 67.369 50.65 68.7104 48.6115 69.6456 46.3331 70.123 43.94L79.1 7 68.462 7Z" fill="currentColor" transform="translate(34.239 5.577)"/><path d="M79.3 11.834C79.2433 10.9878 79.5319 10.1547 80.1 9.525 80.7215 8.95411 81.5488 8.66124 82.391 8.714L87.03 8.714 87.03 0.351 82.637 0.351C78.1003 0.351 74.6803 1.339 72.377 3.315 70.0737 5.291 68.9187 8.298 68.912 12.336L68.912 12.969 65.078 12.969 65.078 21.207 68.912 21.207 68.912 46.967 79.306 46.967 79.306 21.206 87.536 21.206 87.536 12.968 79.306 12.968Z" fill="currentColor" transform="translate(51.047 0.364)"/><path d="M123.212 6.716C119.823 6.53999 116.576 8.08992 114.581 10.835 112.861 13.3784 111.866 16.3421 111.703 19.408L111.703 7.217 102.8 7.217 102.8 41.966 114.058 41.966 114.058 24.444C113.911 22.2675 114.66 20.1254 116.131 18.515 117.72 17.0646 119.83 16.3209 121.977 16.454L124.577 16.454 124.577 6.716Z" fill="currentColor" transform="translate(78.634 5.357)"/><path d="M110.892 11.478C109.183 9.81713 107.153 8.5221 104.927 7.672 99.8391 5.83905 94.271 5.83905 89.183 7.672 86.943 8.51554 84.9007 9.81109 83.183 11.478 81.5345 13.0905 80.235 15.0245 79.365 17.16 78.5149 19.2624 78.0665 21.5054 78.043 23.773L89.348 23.773C89.4257 22.5375 89.7138 21.3244 90.2 20.186 90.7537 18.8881 91.6638 17.7737 92.825 16.972 95.4072 15.3895 98.6588 15.3895 101.241 16.972 102.403 17.7731 103.313 18.8876 103.866 20.186 105.054 23.1697 105.068 26.4927 103.904 29.486 103.383 30.7704 102.489 31.869 101.337 32.64 100.047 33.4332 98.55 33.8239 97.037 33.762L97.037 43.25C99.7803 43.297 102.508 42.8317 105.081 41.878 107.312 41.0369 109.344 39.74 111.046 38.07 112.657 36.4734 113.922 34.5611 114.759 32.453 115.611 30.2879 116.041 27.9797 116.026 25.653L116.026 24.153C116.044 21.7615 115.592 19.3897 114.697 17.172 113.826 15.0368 112.527 13.103 110.879 11.49" fill="currentColor" transform="translate(61.217 5.027)"/></g></svg><small>Workshop Microsoft 365 Copilot</small></div></header>
+
+<section class="hero band"><div class="wrap">
+  <div>
+    <h1>Copilot ve Vaší <span class="ul">pracovní agendě<svg viewBox="40 40 510 34" preserveAspectRatio="none" aria-hidden="true"><path fill="#89E103" d="M44 54.5C70.5 52.2 97 50.5 123.5 49.2 154.1 47.7 184.7 46.8 215.3 46.6 248.8 46.3 282.3 46.8 315.7 48.1 350.9 49.5 386.1 51.7 421.2 55.1 456.9 58.5 492.6 63.1 528 69 532.5 69.8 536.9 70.5 541.4 71.3 544.5 71.9 545.9 67 542.7 66.5 507.2 60.2 471.4 55.3 435.6 51.5 400.4 47.8 365 45.3 329.7 43.7 295.8 42.2 261.9 41.5 227.9 41.6 196.7 41.7 165.6 42.4 134.4 43.8 107.3 45 80.2 46.6 53.1 48.8 50 49 46.9 49.3 43.9 49.6 40.9 49.8 40.8 54.8 44 54.5Z"/></svg></span></h1>
+    <p class="lead">Všechny prompty z workshopu na jednom místě, k tomu náměty na skills pro facility management a dva prompty, se kterými si v Copilotu postavíte vlastní skills. Zkopírujte si je jedním kliknutím, nebo si je stáhněte a upravte na své podklady.</p>
+    <div class="btns">
+      <button class="btn dlonly" id="dlAll" type="button">Stáhnout všechny prompty</button>
+      <button class="btn" id="cpAll" type="button">Zkopírovat všechny prompty</button>
+      <a class="btn ghost" href="#skills">Náměty na skills</a>
+    </div>
+  </div>
+  <div class="shot" aria-hidden="true">
+    <div class="bar"><span class="dot"></span><span class="dot"></span><span class="dot"></span><span>Microsoft 365 Copilot · <b>Chat</b></span></div>
+    <div class="files"><span class="file">E-mailová komunikace.docx</span><span class="file">Zápis z kontroly.docx</span><span class="file">Hlášení z provozu.xlsx</span></div>
+    <div class="input">Co z přiložených podkladů musím řešit dnes a co počká do konce týdne?
+      <div class="tools"><span class="k">+</span><span class="k">/</span><span class="pill">Work IQ</span><span class="pill on">Auto</span><span class="send">&#10148;</span></div>
+    </div>
+    <div class="agents"><div class="agent"><b>Analyst</b>data a tabulky</div><div class="agent"><b>Researcher</b>rešerše se zdroji</div><div class="agent"><b>Skills</b>Váš opakovaný postup</div></div>
+  </div>
+</div></section>
+
+<nav class="nav" aria-label="Sekce"><div class="wrap">
+  <a href="#pribeh">Pondělí provozního manažera</a><a href="#vlastni">Na vlastních datech</a><a href="#tvorba">Tvorba skills</a><a href="#skills">Náměty na skills</a><a href="#zasady">Než začnete</a>
+</div></nav>
+
+<section class="band" id="pribeh"><div class="wrap">
+  <h2>Pondělí provozního manažera</h2>
+  <p class="intro">Ukázka z workshopu. Klient si stěžuje na úklid, jeho ředitel hrozí smluvní pokutou a zároveň čeká návrh služeb pro novou budovu. Ve čtvrtek je schůzka. Čtyři nástroje Copilota, jeden příběh a rozhoduje pořád člověk.</p>
+  <div class="seg" role="group" aria-label="Varianta promptů"><button type="button" id="mA" aria-pressed="true">S přiloženými podklady</button><button type="button" id="mB" aria-pressed="false">Se zapnutým Work IQ</button></div>
+  <p class="note vA">Podklady přikládáte sami přes „+“, takže víte přesně, s čím Copilot pracuje. Scénář používá fiktivní ukázkové podklady, údaje v promptech nahraďte svými.</p>
+  <p class="note vB">Nic nepřikládáte. Copilot sám prohledá e-maily, Teams, kalendář, Planner, OneDrive a SharePoint, ale jen to, k čemu máte přístup. Údaje v hranatých závorkách nahraďte svými. Úkoly v Planneru Copilot vidí u soukromých úkolů a základních plánů, které jste nedávno otevřeli. Plány Premium zatím nepodporuje.</p>
+  <div class="steps" id="steps"></div>
+</div></section>
+
+<section class="band alt" id="vlastni"><div class="wrap">
+  <h2>Na vlastních datech</h2>
+  <p class="intro">Se zapnutým Work IQ pracuje Copilot s Vašimi e-maily, schůzkami, chaty v Teams, úkoly a soubory. V promptech je vždy napsané, kde má hledat, protože čím přesněji to určíte, tím přesnější je odpověď. Tyhle prompty můžete hned zítra ráno vyzkoušet na svém týdnu. Přes „/“ vložíte do promptu konkrétní schůzku nebo e-mail.</p>
+  <div class="grid" id="own"></div>
+</div></section>
+
+<section class="band" id="tvorba"><div class="wrap">
+  <h2>Postavte si vlastní skill</h2>
+  <p class="intro">Skill je uložený postup pro úkol, který děláte pořád dokola. Copilot ho použije sám, když pozná, že se k zadání hodí, takže nemusíte pokaždé vypisovat celý dlouhý prompt. Skills můžete vytvořit přímo v konverzaci, nebo nahrát hotový soubor SKILL.md.</p>
+  <div class="how">
+    <div><b>Od nuly</b><p>Použijte první prompt níže. Copilot se Vás doptá na podrobnosti a skill navrhne.</p></div>
+    <div><b>Z povedené konverzace</b><p>Když se Vám v chatu něco povede, druhým promptem z toho uděláte skill pro příště.</p></div>
+    <div><b>Z námětů níže</b><p>Stáhněte si SKILL.md, upravte ho podle sebe a nahrajte v Copilotu v části Agenti a skills.</p></div>
+  </div>
+  <div class="grid" id="meta"></div>
+  <p class="note" style="margin-top:18px">Pokud tvorbu nebo nahrávání skills ve svém Copilotu nevidíte, nemá ji Vaše organizace zatím zapnutou. Správce ji povoluje v centru pro správu Microsoft 365.</p>
+</div></section>
+
+<section class="band alt" id="skills"><div class="wrap">
+  <h2>Náměty na skills pro facility management</h2>
+  <p class="intro">Šest hotových skills pro úkoly, které provozní a vedoucí zakázek řeší každý týden. Každý si můžete prohlédnout, zkopírovat nebo stáhnout jako SKILL.md a upravit podle toho, jak pracuje Váš tým.</p>
+  <div class="grid" id="skl"></div>
+</div></section>
+
+<section class="band" id="zasady"><div class="wrap">
+  <h2>Než začnete</h2>
+  <p class="intro">Čtyři zásady, díky kterým se na výstupy Copilota můžete spolehnout.</p>
+  <ul class="rules"><li><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiPg0KICA8ZGVmcz4NCiAgICA8Y2xpcFBhdGggaWQ9ImNsaXAtcGF0aCI+DQogICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlXzQwNyIgZGF0YS1uYW1lPSJSZWN0YW5nbGUgNDA3IiB3aWR0aD0iNzIuODI5IiBoZWlnaHQ9Ijg1Ljc5NiIgZmlsbD0ibm9uZSIvPg0KICAgIDwvY2xpcFBhdGg+DQogICAgPGNsaXBQYXRoIGlkPSJjbGlwLWRva3VtZW50LWx1cGEiPg0KICAgICAgPHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiLz4NCiAgICA8L2NsaXBQYXRoPg0KICA8L2RlZnM+DQogIDxnIGlkPSJkb2t1bWVudC1sdXBhIiBjbGlwLXBhdGg9InVybCgjY2xpcC1kb2t1bWVudC1sdXBhKSI+DQogICAgPGcgaWQ9Ikdyb3VwXzI3MyIgZGF0YS1uYW1lPSJHcm91cCAyNzMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE3LjM4MSA5Ljg3MykiPg0KICAgICAgPGcgaWQ9Ikdyb3VwXzI3MiIgZGF0YS1uYW1lPSJHcm91cCAyNzIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwLXBhdGgpIj4NCiAgICAgICAgPHBhdGggaWQ9IlBhdGhfNjA2IiBkYXRhLW5hbWU9IlBhdGggNjA2IiBkPSJNNTIuMTc1LDEyLjAzMUM0Ny40NjEsNy4zMzMsNDQuODI2LDQuNyw0MC4xMjUsMEgwVjcyLjE4OUg1Mi4xNjJWMjcuNDI1bC4wMTMtLjAxM1oiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGZpbGw9IiMwMjM0NDQiLz4NCiAgICAgICAgPHBhdGggaWQ9IlBhdGhfNjA3IiBkYXRhLW5hbWU9IlBhdGggNjA3IiBkPSJNNDQuNzQyLDBWMTIuMDMxSDU2Ljc4WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTQuNjE3IDApIiBmaWxsPSIjODg0ZGZmIi8+DQogICAgICAgIDxyZWN0IGlkPSJSZWN0YW5nbGVfNDAzIiBkYXRhLW5hbWU9IlJlY3RhbmdsZSA0MDMiIHdpZHRoPSIyNy40NjQiIGhlaWdodD0iNi4zNzMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcuNjc0IDkuNTI3KSIgZmlsbD0iIzg5ZTEwMyIvPg0KICAgICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlXzQwNCIgZGF0YS1uYW1lPSJSZWN0YW5nbGUgNDA0IiB3aWR0aD0iMjcuNDY0IiBoZWlnaHQ9IjYuMzczIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3LjY3NCAyMi4xMDMpIiBmaWxsPSIjODg0ZGZmIi8+DQogICAgICAgIDxyZWN0IGlkPSJSZWN0YW5nbGVfNDA1IiBkYXRhLW5hbWU9IlJlY3RhbmdsZSA0MDUiIHdpZHRoPSIxMy4xNTQiIGhlaWdodD0iNi4zNzMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDcuNjc0IDM0LjY2NykiIGZpbGw9IiM4ODRkZmYiLz4NCiAgICAgICAgPHJlY3QgaWQ9IlJlY3RhbmdsZV80MDYiIGRhdGEtbmFtZT0iUmVjdGFuZ2xlIDQwNiIgd2lkdGg9IjYuMjg1IiBoZWlnaHQ9IjYuMzczIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSg3LjY3NCA0Ny4yNDQpIiBmaWxsPSIjODg0ZGZmIi8+DQogICAgICAgIDxwYXRoIGlkPSJQYXRoXzYwOCIgZGF0YS1uYW1lPSJQYXRoIDYwOCIgZD0iTTY3LjEzMSw5MC42NzgsNTIuOTc0LDc2LjUyMWE2LjQyNyw2LjQyNywwLDAsMSw5LjA4OC05LjA4OUw3Ni4yMiw4MS41ODlhNi40MjcsNi40MjcsMCwwLDEtOS4wODksOS4wODkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC01LjI3MyAtNi43NjUpIiBmaWxsPSIjODg0ZGZmIi8+DQogICAgICAgIDxwYXRoIGlkPSJQYXRoXzYwOSIgZGF0YS1uYW1lPSJQYXRoIDYwOSIgZD0iTTY5LjE2Myw1OS45NDRBMjEuNjkzLDIxLjY5MywwLDEsMSw0Ny40NzEsMzguMjUxLDIxLjY5MywyMS42OTMsMCwwLDEsNjkuMTYzLDU5Ljk0NCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIuNjYgLTMuOTQ3KSIgZmlsbD0iIzg5ZTEwMyIvPg0KICAgICAgICA8cGF0aCBpZD0iUGF0aF82MTAiIGRhdGEtbmFtZT0iUGF0aCA2MTAiIGQ9Ik02My41MjUsNjAuNDEzQTE1LjAxOCwxNS4wMTgsMCwxLDEsNDguNTA3LDQ1LjQsMTUuMDE4LDE1LjAxOCwwLDAsMSw2My41MjUsNjAuNDEzIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMy40NTYgLTQuNjg1KSIgZmlsbD0iIzAyMzQ0NCIvPg0KICAgICAgPC9nPg0KICAgIDwvZz4NCiAgPC9nPg0KPC9zdmc+DQo=" alt="" width="52" height="52"><b>Výstup vždy zkontrolujte</b>Klikněte na citace a ověřte čísla, termíny a jména. Copilot se umí splést, ale zdroj máte vždy na jedno kliknutí.</li><li><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiPg0KICA8ZGVmcz4NCiAgICA8Y2xpcFBhdGggaWQ9ImNsaXAtcGF0aCI+DQogICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlXzI2MiIgZGF0YS1uYW1lPSJSZWN0YW5nbGUgMjYyIiB3aWR0aD0iNzUuOTc2IiBoZWlnaHQ9Ijg0LjExNCIgZmlsbD0ibm9uZSIvPg0KICAgIDwvY2xpcFBhdGg+DQogICAgPGNsaXBQYXRoIGlkPSJjbGlwLXN0aXQiPg0KICAgICAgPHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiLz4NCiAgICA8L2NsaXBQYXRoPg0KICA8L2RlZnM+DQogIDxnIGlkPSJzdGl0IiBjbGlwLXBhdGg9InVybCgjY2xpcC1zdGl0KSI+DQogICAgPGcgaWQ9Ikdyb3VwXzE3NiIgZGF0YS1uYW1lPSJHcm91cCAxNzYiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDExLjgwNCA4LjI4MSkiPg0KICAgICAgPGcgaWQ9Ikdyb3VwXzE3NSIgZGF0YS1uYW1lPSJHcm91cCAxNzUiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwLXBhdGgpIj4NCiAgICAgICAgPHBhdGggaWQ9IlBhdGhfMzU5IiBkYXRhLW5hbWU9IlBhdGggMzU5IiBkPSJNMCwxMS42ODN2Ni4zNzJDMCw0Mi40NzIsMTAuNzY5LDYzLjE0NSwzMi4wMDgsNzkuNDg4bDUuNzIsNC40Vi4wNjNaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgwIDAuMDEzKSIgZmlsbD0iIzg5ZTEwMyIvPg0KICAgICAgICA8cGF0aCBpZD0iUGF0aF8zNjAiIGRhdGEtbmFtZT0iUGF0aCAzNjAiIGQ9Ik0zNy43NSw3OS41MDZDNTguOTg3LDYzLjE1Nyw2OS43NTgsNDIuNDkxLDY5Ljc1OCwxOC4wNjhWMTEuN0wzMS43NjksMGwtLjI2LjA4VjgzLjkxbC4yNi4yWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoNi4yMTkgMCkiIGZpbGw9IiMxNTMzNDIiLz4NCiAgICAgICAgPHBhdGggaWQ9IlBhdGhfMzYxIiBkYXRhLW5hbWU9IlBhdGggMzYxIiBkPSJNMzEuNjM2LDQ4Ljg0MmwtMTMuNy0xMy43TDIyLjgsMzAuMjdsOC4zNyw4LjM3NEw0NS4yOTIsMjEuNjg4bDUuMjg2LDQuNDFaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzLjU0MSA0LjI4MSkiIGZpbGw9IiNmZmYiLz4NCiAgICAgIDwvZz4NCiAgICA8L2c+DQogIDwvZz4NCjwvc3ZnPg0K" alt="" width="52" height="52"><b>Vědomě volte Work IQ</b>Zapnuté: Copilot hledá ve Vašich e-mailech, Teams a souborech, ale jen v tom, k čemu máte přístup. Vypnuté: pracuje jen s tím, co mu přiložíte.</li><li><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiPg0KICA8ZGVmcz4NCiAgICA8Y2xpcFBhdGggaWQ9ImNsaXAtcGF0aCI+DQogICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlXzEyOCIgZGF0YS1uYW1lPSJSZWN0YW5nbGUgMTI4IiB3aWR0aD0iNTkuOTA1IiBoZWlnaHQ9IjgxLjk3NCIgZmlsbD0ibm9uZSIvPg0KICAgIDwvY2xpcFBhdGg+DQogICAgPGNsaXBQYXRoIGlkPSJjbGlwLXphcm92a2EiPg0KICAgICAgPHJlY3Qgd2lkdGg9IjEwMCIgaGVpZ2h0PSIxMDAiLz4NCiAgICA8L2NsaXBQYXRoPg0KICA8L2RlZnM+DQogIDxnIGlkPSJ6YXJvdmthIiBjbGlwLXBhdGg9InVybCgjY2xpcC16YXJvdmthKSI+DQogICAgPGcgaWQ9Ikdyb3VwXzExNCIgZGF0YS1uYW1lPSJHcm91cCAxMTQiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDE5LjgwMSA5LjA0NCkiPg0KICAgICAgPGcgaWQ9Ikdyb3VwXzExMyIgZGF0YS1uYW1lPSJHcm91cCAxMTMiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMC4wMDEpIiBjbGlwLXBhdGg9InVybCgjY2xpcC1wYXRoKSI+DQogICAgICAgIDxwYXRoIGlkPSJQYXRoXzIwMSIgZGF0YS1uYW1lPSJQYXRoIDIwMSIgZD0iTTI5Ljk1Nyw1NS4zNTJBMjkuNzg2LDI5Ljc4NiwwLDAsMCw1OS45MTUsMjUuNzRIMEEyOS43ODYsMjkuNzg2LDAsMCwwLDI5Ljk1Nyw1NS4zNTIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMy44NzQpIiBmaWxsPSIjMDIzNDQ0Ii8+DQogICAgICAgIDxwYXRoIGlkPSJQYXRoXzIwMiIgZGF0YS1uYW1lPSJQYXRoIDIwMiIgZD0iTTI5Ljk1NywwQTI5Ljc4NywyOS43ODcsMCwwLDAsMCwyOS42MTNINTkuODkzQTI5Ljc4MiwyOS43ODIsMCwwLDAsMjkuOTU3LDAiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgLTAuMDAxKSIgZmlsbD0iIzg4NGRmZiIvPg0KICAgICAgICA8cGF0aCBpZD0iUGF0aF8yMDMiIGRhdGEtbmFtZT0iUGF0aCAyMDMiIGQ9Ik0zOC4zMDcsNjAuODFIMTguODc5cy0uNDMtNi40LTEwLjE2Ni0xNi4wMjdsMzkuODQ4LjA1NEMzOC44MjYsNTQuNDY5LDM4LjQsNjAuODY0LDM4LjQsNjAuODY0SDE4Ljk2OCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMS4zMTEgNi43NCkiIGZpbGw9IiMwMjM0NDQiLz4NCiAgICAgICAgPHBhdGggaWQ9IlBhdGhfMjA0IiBkYXRhLW5hbWU9IlBhdGggMjA0IiBkPSJNMzYuMjI5LDY1LjY3M0gxOC4xODJWNzIuMDlIMzYuMjE4VjY1LjY3M1oiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDIuNzM3IDkuODg1KSIgZmlsbD0iIzg5ZTEwMyIvPg0KICAgICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlXzEyNyIgZGF0YS1uYW1lPSJSZWN0YW5nbGUgMTI3IiB3aWR0aD0iMjMuODU0IiBoZWlnaHQ9IjYuNDE4IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOC4wMTEgNjUuMTUyKSIgZmlsbD0iIzg5ZTEwMyIvPg0KICAgICAgICA8cGF0aCBpZD0iUGF0aF8yMDUiIGRhdGEtbmFtZT0iUGF0aCAyMDUiIGQ9Ik0yMy4zNjMsMjEuODU2aDYuNXY0MS4yNmgtNi41IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzLjUxNyAzLjI4OSkiIGZpbGw9IiM4OWUxMDMiLz4NCiAgICAgIDwvZz4NCiAgICA8L2c+DQogIDwvZz4NCjwvc3ZnPg0K" alt="" width="52" height="52"><b>Dávejte kontext</b>Kdo jste, pro koho to je, z čeho má Copilot vycházet a jak má výstup vypadat. Čím přesnější zadání, tím méně oprav.</li><li><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB3aWR0aD0iMTAwIiBoZWlnaHQ9IjEwMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiPg0KICA8ZGVmcz4NCiAgICA8Y2xpcFBhdGggaWQ9ImNsaXAtcGF0aCI+DQogICAgICA8cmVjdCBpZD0iUmVjdGFuZ2xlXzExMSIgZGF0YS1uYW1lPSJSZWN0YW5nbGUgMTExIiB3aWR0aD0iODUuMTUiIGhlaWdodD0iODIuOTIyIiBmaWxsPSJub25lIi8+DQogICAgPC9jbGlwUGF0aD4NCiAgICA8Y2xpcFBhdGggaWQ9ImNsaXAtb3NvYmEtaHZlemRhIj4NCiAgICAgIDxyZWN0IHdpZHRoPSIxMDAiIGhlaWdodD0iMTAwIi8+DQogICAgPC9jbGlwUGF0aD4NCiAgPC9kZWZzPg0KICA8ZyBpZD0ib3NvYmEtaHZlemRhIiBjbGlwLXBhdGg9InVybCgjY2xpcC1vc29iYS1odmV6ZGEpIj4NCiAgICA8ZyBpZD0iR3JvdXBfOTIiIGRhdGEtbmFtZT0iR3JvdXAgOTIiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDEwIDkuMDAyKSI+DQogICAgICA8ZyBpZD0iR3JvdXBfOTEiIGRhdGEtbmFtZT0iR3JvdXAgOTEiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMCkiIGNsaXAtcGF0aD0idXJsKCNjbGlwLXBhdGgpIj4NCiAgICAgICAgPHBhdGggaWQ9IlBhdGhfMTQyIiBkYXRhLW5hbWU9IlBhdGggMTQyIiBkPSJNMzMuMTI2LDM5Ljc0N2ExOS44NzMsMTkuODczLDAsMSwwLTE5Ljg1LTE5Ljg3MywxOS44NjEsMTkuODYxLDAsMCwwLDE5Ljg1LDE5Ljg3MyIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTIuNzg0IDApIiBmaWxsPSIjMDIzNDQ0Ii8+DQogICAgICAgIDxwYXRoIGlkPSJQYXRoXzE0MyIgZGF0YS1uYW1lPSJQYXRoIDE0MyIgZD0iTTYwLjM4Niw3NC44Miw1Ny4yMjcsNjIuMjg0Yy0uOS0zLjU0Mi00LjUyLTYuMDg2LTguNzE4LTYuMDg2SDEyLjZjLTQuMDU3LDAtNy42MDgsMi4zNzUtOC42MzMsNS43NzZMMi44NDMsNjUuNjg2LjQ3LDczLjU0MUMtMS4yMTQsNzkuMTUsMS43MzQsODUuMDI0LDcuNjE2LDg3Ljc3OWw4LjEsMy43OTRjLjE4My4wODUuMzc5LjE2OS41NzUuMjU0YTM0LjIsMzQuMiwwLDAsMCwyOC4wMzUtLjI1NEw1My44NTgsODcuMWM1LjEtMi4zODgsNy43NDktNy4zOTIsNi41MTQtMTIuMjg0WiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoMCAtMTEuNzg0KSIgZmlsbD0iIzAyMzQ0NCIvPg0KICAgICAgICA8cGF0aCBpZD0iUGF0aF8xNDQiIGRhdGEtbmFtZT0iUGF0aCAxNDQiIGQ9Ik04Ny42NzIsMzEuNDg0SDc3LjYyNlY0MS41NjdsNS4wMjMsMi45LDUuMDIzLTIuOVpNODIuNjQ5LDU2LjA2N2wtNS4wMjMsMi45VjY5LjA1M0g4Ny42NzJWNTguOTY5bC01LjAyMy0yLjkiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xNi4yNzggLTYuNjAyKSIgZmlsbD0iIzg5ZTEwMyIvPg0KICAgICAgICA8cGF0aCBpZD0iUGF0aF8xNDUiIGRhdGEtbmFtZT0iUGF0aCAxNDUiIGQ9Ik02NS4yNDQsMzcuODY0bC01LjAyNCw4LjcsOC43MzMsNS4wNDEsNS4wMjMtMi45di01LjhabTIzLjgsMTMuNzQ0LTUuMDIzLDIuOXY1LjhsOC43MzIsNS4wNDEsNS4wMjMtOC43LTguNzMyLTUuMDQxIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTIuNjI4IC03Ljk0KSIgZmlsbD0iIzAyMzQ0NCIvPg0KICAgICAgICA8cGF0aCBpZD0iUGF0aF8xNDYiIGRhdGEtbmFtZT0iUGF0aCAxNDYiIGQ9Ik03Ny42MjYsNDQuMjQydjUuOGw1LjAyMy0yLjlabTEwLjA0NiwxMS42LTUuMDIzLDIuOSw1LjAyMywyLjl2LTUuOCIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTE2LjI3OCAtOS4yNzcpIiBmaWxsPSIjMDIzNDQ0Ii8+DQogICAgICAgIDxwYXRoIGlkPSJQYXRoXzE0NyIgZGF0YS1uYW1lPSJQYXRoIDE0NyIgZD0iTTkyLjc1NSwzNy44NjRsLTguNzMyLDUuMDQxdjUuOGw1LjAyMywyLjksOC43MzMtNS4wNDFabS0yMy44LDEzLjc0NEw2MC4yMjEsNTYuNjVsNS4wMjMsOC43LDguNzMyLTUuMDQxdi01LjhsLTUuMDIzLTIuOSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTEyLjYyOCAtNy45NCkiIGZpbGw9IiM4ODRkZmYiLz4NCiAgICAgICAgPHBhdGggaWQ9IlBhdGhfMTQ4IiBkYXRhLW5hbWU9IlBhdGggMTQ4IiBkPSJNODcuNjcyLDQ0LjI0MmwtNS4wMjMsMi45LDUuMDIzLDIuOVptLTEwLjA0NiwxMS42djUuOGw1LjAyMy0yLjktNS4wMjMtMi45IiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTYuMjc4IC05LjI3NykiIGZpbGw9IiM4ODRkZmYiLz4NCiAgICAgICAgPHBhdGggaWQ9IlBhdGhfMTQ5IiBkYXRhLW5hbWU9IlBhdGggMTQ5IiBkPSJNODYuMzQsNTEuNTgydjUuOGw1LjAyMy0yLjlabS0xMC4wNDYsMC01LjAyMywyLjksNS4wMjMsMi45di01LjgiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC0xNC45NDUgLTEwLjgxNikiIGZpbGw9IiM4ODRkZmYiLz4NCiAgICAgICAgPHBhdGggaWQ9IlBhdGhfMTUwIiBkYXRhLW5hbWU9IlBhdGggMTUwIiBkPSJNODIuNjQ5LDQ3LjkxNWwtNS4wMjMsMi45djUuOGw1LjAyMywyLjksNS4wMjMtMi45di01LjhaIiB0cmFuc2Zvcm09InRyYW5zbGF0ZSgtMTYuMjc4IC0xMC4wNDcpIiBmaWxsPSIjODllMTAzIi8+DQogICAgICAgIDxwYXRoIGlkPSJQYXRoXzE1MSIgZGF0YS1uYW1lPSJQYXRoIDE1MSIgZD0iTTI2LjAxMywyNy43NGExMC4zNjIsMTAuMzYyLDAsMCwwLDIwLjYzNywwWiIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLTUuNDU1IC01LjgxNykiIGZpbGw9IiM4ODRkZmYiIGZpbGwtcnVsZT0iZXZlbm9kZCIvPg0KICAgICAgPC9nPg0KICAgIDwvZz4NCiAgPC9nPg0KPC9zdmc+DQo=" alt="" width="52" height="52"><b>Rozhodujete Vy</b>Copilot připraví koncept, analýzu i prezentaci. Co odejde klientovi a co slíbíte, je pořád na Vás.</li></ul>
+</div></section>
+
+<footer class="band"><div class="wrap"><svg class="logo" role="img" aria-label="Seyfor" viewBox="0 0 206 62" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" overflow="hidden">
+<defs><clipPath id="lc2"><rect x="0" y="0" width="206" height="62" fill="#023444" transform="matrix(1 0 0 1 0 -0.936)"/></clipPath></defs><g clip-path="url(#lc2)" transform="matrix(1 0 0 1 0 0.936)"><path d="M88.8 21.269 78.27 21.269 78.27 31.5 88.8 31.5Z" fill="currentColor" transform="translate(61.395 16.772)"/><path d="M29.7 21.187C26.8592 19.9403 23.8255 19.1904 20.731 18.97L17.822 18.729C16.3239 18.7422 14.8723 18.2089 13.739 17.229 12.965 16.4264 12.5419 15.3489 12.563 14.234 12.5533 13.3976 12.7781 12.5752 13.212 11.86 13.6705 11.1325 14.335 10.5578 15.121 10.209 17.2161 9.37478 19.5589 9.41911 21.621 10.332 22.4931 10.7657 23.2241 11.4381 23.729 12.271 24.2361 13.1068 24.4978 14.0685 24.484 15.046L35.613 15.046C35.6737 12.2748 34.967 9.54071 33.571 7.146 32.1703 4.84413 30.1209 3.00727 27.68 1.866 24.7182 0.540108 21.4946-0.0978462 18.251-5.3978e-07 15.1955-0.0720731 12.1592 0.502129 9.341 1.685 6.95814 2.70072 4.9268 4.39507 3.5 6.557 2.07343 8.85722 1.35559 11.5265 1.436 14.232 1.2734 18.0452 2.78581 21.7389 5.576 24.343 8.33933 26.8803 12.0473 28.3577 16.7 28.775L19.609 29.016C21.5687 29.0385 23.4961 29.5179 25.238 30.416 25.7649 30.7351 26.1971 31.1891 26.49 31.731 26.7836 32.275 26.9278 32.8871 26.908 33.505 26.9334 34.4808 26.6148 35.4344 26.008 36.199 25.3204 37.0117 24.4201 37.6169 23.408 37.947 22.0835 38.3932 20.6912 38.604 19.294 38.57 17.7341 38.6206 16.1794 38.3662 14.717 37.821 13.6301 37.4106 12.692 36.6823 12.025 35.731 11.4316 34.8563 11.1177 33.822 11.125 32.765L0 32.765C-0.0507286 35.5748 0.713385 38.3391 2.2 40.724 3.78752 43.1392 6.04701 45.0372 8.7 46.184 12.0497 47.6112 15.6695 48.2936 19.309 48.184 22.7491 48.2732 26.171 47.6572 29.364 46.374 31.9551 45.3204 34.189 43.5446 35.8 41.258 37.329 38.9709 38.1171 36.2685 38.057 33.518 38.1429 30.8468 37.362 28.2196 35.831 26.029 34.2454 23.9083 32.1315 22.2405 29.7 21.192" fill="currentColor" transform="matrix(1 0 0 1 0 0.09)"/><path d="M33.9 21.789C34.0279 21.0303 34.2374 20.2876 34.525 19.574 35.0086 18.2924 35.8855 17.1967 37.03 16.444 38.1937 15.7383 39.5355 15.3815 40.896 15.416 43.6379 15.2409 46.1484 16.9506 46.99 19.566 47.2566 20.2827 47.4486 21.0249 47.563 21.781ZM50.235 8.789C47.4336 7.05744 44.1848 6.18803 40.893 6.289 38.3425 6.24638 35.8121 6.74714 33.47 7.758 31.367 8.6759 29.4808 10.0262 27.934 11.721 26.4237 13.3884 25.2462 15.3293 24.465 17.439 23.6651 19.5859 23.2609 21.86 23.272 24.151L23.272 25.4C23.2728 29.9385 24.9461 34.3175 27.972 37.7 29.5392 39.4353 31.4576 40.8172 33.6 41.754 36.0213 42.7937 38.6364 43.3051 41.271 43.254 43.9418 43.3069 46.5919 42.7744 49.035 41.694 51.2027 40.7147 53.1092 39.2385 54.6 37.385 56.0593 35.5654 57.0668 33.426 57.54 31.142L47.281 31.142C46.834 32.0934 46.0764 32.8644 45.133 33.328 43.9312 33.9128 42.6035 34.1914 41.268 34.139 39.7443 34.207 38.2353 33.8154 36.937 33.015 35.7946 32.2304 34.9288 31.1053 34.463 29.8 34.2298 29.1836 34.0518 28.5478 33.931 27.9L58.153 27.9 58.153 24.286C58.1809 21.2022 57.481 18.1554 56.11 15.393 54.7858 12.6991 52.7535 10.4162 50.231 8.789Z" fill="currentColor" transform="translate(18.251 5.024)"/><path d="M62.948 31.964 61.829 31.964 54.909 7 43.649 7 53.609 40.7 61.02 40.7 60.781 41.762C60.6398 42.5992 60.3236 43.3973 59.853 44.104 59.4456 44.6524 58.8866 45.0695 58.245 45.304 57.4701 45.5731 56.653 45.7005 55.833 45.68L47.975 45.68 47.975 55.18 54.594 55.18C57.2818 55.2588 59.965 54.9111 62.544 54.15 64.4877 53.5342 66.1802 52.3064 67.369 50.65 68.7104 48.6115 69.6456 46.3331 70.123 43.94L79.1 7 68.462 7Z" fill="currentColor" transform="translate(34.239 5.577)"/><path d="M79.3 11.834C79.2433 10.9878 79.5319 10.1547 80.1 9.525 80.7215 8.95411 81.5488 8.66124 82.391 8.714L87.03 8.714 87.03 0.351 82.637 0.351C78.1003 0.351 74.6803 1.339 72.377 3.315 70.0737 5.291 68.9187 8.298 68.912 12.336L68.912 12.969 65.078 12.969 65.078 21.207 68.912 21.207 68.912 46.967 79.306 46.967 79.306 21.206 87.536 21.206 87.536 12.968 79.306 12.968Z" fill="currentColor" transform="translate(51.047 0.364)"/><path d="M123.212 6.716C119.823 6.53999 116.576 8.08992 114.581 10.835 112.861 13.3784 111.866 16.3421 111.703 19.408L111.703 7.217 102.8 7.217 102.8 41.966 114.058 41.966 114.058 24.444C113.911 22.2675 114.66 20.1254 116.131 18.515 117.72 17.0646 119.83 16.3209 121.977 16.454L124.577 16.454 124.577 6.716Z" fill="currentColor" transform="translate(78.634 5.357)"/><path d="M110.892 11.478C109.183 9.81713 107.153 8.5221 104.927 7.672 99.8391 5.83905 94.271 5.83905 89.183 7.672 86.943 8.51554 84.9007 9.81109 83.183 11.478 81.5345 13.0905 80.235 15.0245 79.365 17.16 78.5149 19.2624 78.0665 21.5054 78.043 23.773L89.348 23.773C89.4257 22.5375 89.7138 21.3244 90.2 20.186 90.7537 18.8881 91.6638 17.7737 92.825 16.972 95.4072 15.3895 98.6588 15.3895 101.241 16.972 102.403 17.7731 103.313 18.8876 103.866 20.186 105.054 23.1697 105.068 26.4927 103.904 29.486 103.383 30.7704 102.489 31.869 101.337 32.64 100.047 33.4332 98.55 33.8239 97.037 33.762L97.037 43.25C99.7803 43.297 102.508 42.8317 105.081 41.878 107.312 41.0369 109.344 39.74 111.046 38.07 112.657 36.4734 113.922 34.5611 114.759 32.453 115.611 30.2879 116.041 27.9797 116.026 25.653L116.026 24.153C116.044 21.7615 115.592 19.3897 114.697 17.172 113.826 15.0368 112.527 13.103 110.879 11.49" fill="currentColor" transform="translate(61.217 5.027)"/></g></svg><span>Materiály z workshopu Microsoft 365 Copilot · prosinec 2026</span><span>Lektorka: Christelle Natabou, Seyfor</span></div></footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+const steps=[
+ {tool:"Chat",t:"Co hoří",w:"Přes „+“ připojte všechny tři podklady.",p:["Co z přiložených podkladů musím řešit dnes a co počká do konce týdne?"],
+  ww:"Work IQ zapnuté, nic nepřikládejte.",wp:["Projdi moje e-maily, chaty a kanály v Teams, schůzky v kalendáři a úkoly v Planneru za posledních 7 dní, které se týkají zakázky [název zakázky]. Co z toho musím řešit dnes a co počká do konce týdne? U každé položky uveď, odkud informace pochází."],x:"Copilot třídí podle naléhavosti, ne jen shrnuje."},
+ {tool:"Analyst",t:"Důkaz v datech",w:"Levý panel › Agenti › Analyst, připojte tabulku hlášení.",p:["Analyzuj hlášení z provozu za listopad. Najdi opakující se problémy podle místa a dne v týdnu, spočítej průměrnou dobu vyřešení podle kategorie a vytvoř graf, ze kterého bude problém vidět na první pohled."],
+  ww:"Levý panel › Agenti › Analyst. Tabulku vložte přes „/“, nebo ji nechte Copilota najít.",wp:["Najdi v mém OneDrivu nebo na SharePointu tabulku hlášení z provozu za [měsíc] pro zakázku [název zakázky]. Analyzuj ji: najdi opakující se problémy podle místa a dne v týdnu, spočítej průměrnou dobu vyřešení podle kategorie a vytvoř graf, ze kterého bude problém vidět na první pohled."],x:"Analyst data skutečně počítá a výsledek uloží i do Excelu."},
+ {tool:"Chat",t:"Příčina a odpověď klientovi",w:"Zpět do chatu s podklady.",p:["Najdeš v zápisu z kontroly vysvětlení, proč se problémy v kuchyňce 3. NP opakují právě v pondělí?","Napiš odpověď na poslední e-mail klienta. Tón věcný a vstřícný: uznej problém, navrhni okamžitou nápravu pro pondělní úklid, potvrď schůzku ve čtvrtek a navrhni termín prohlídky budovy B. Max. 6 vět."],
+  ww:"Zpět do chatu, Work IQ zapnuté. E-mail klienta vložte přes „/“.",wp:["Projdi zápisy z kontrol objektu, poznámky ze schůzek a zprávy od směnových mistrů v Teams k zakázce [název zakázky]. Najdeš vysvětlení, proč se problémy v [místo] opakují právě v [den v týdnu]?","Napiš odpověď na /[vyberte poslední e-mail klienta]. Vycházej z toho, na čem jsme se k nápravě dohodli s kolegy v e-mailech a v Teams. Tón věcný a vstřícný: uznej problém, navrhni okamžitou nápravu, potvrď nejbližší schůzku a termín prohlídky navrhni podle mého volného času v kalendáři. Max. 6 vět."],x:"Koncept napíše Copilot, odesílá člověk."},
+ {tool:"Researcher",t:"Podklad pro novou budovu",w:"Levý panel › Agenti › Researcher. Počítejte s 5–10 minutami.",p:["Připravuji návrh úklidových služeb pro novou kancelářskou budovu o ploše 4 200 m² v Praze. Zjisti, jaký rozsah a frekvence úklidu jsou u kancelářských budov běžné, jaké parametry SLA se obvykle sjednávají a jaké trendy v úklidu kanceláří se dnes prosazují (např. úklid podle obsazenosti, robotika). Shrň to jako podklad pro nabídku."],
+  ww:"Levý panel › Agenti › Researcher, Work IQ zapnuté. Počítejte s 5–10 minutami.",wp:["Připravuji návrh úklidových služeb pro nový objekt [typ objektu, plocha, město]. Zkombinuj veřejné zdroje s našimi interními podklady: podobné nabídky, smlouvy a SLA na SharePointu a e-maily a schůzky s klientem o novém objektu. Zjisti, jaký rozsah a frekvence úklidu jsou běžné, jaké parametry SLA se obvykle sjednávají, jaké trendy se prosazují a co klient zatím sám požadoval. U interních zjištění uveď zdrojový dokument."],x:"Researcher se doptá, ukáže plán a připraví zprávu se zdroji."},
+ {tool:"Excel",t:"Rozsah služeb jako tabulka",w:"V Chatu, ve stejné konverzaci.",p:["Na základě rešerše a zkušeností z budovy A navrhni rozsah služeb pro budovu B jako tabulku: prostor, činnost, frekvence, čas provedení, poznámka. Kuchyňky naplánuj tak, aby byly hotové před 8:00. Vytvoř z toho sešit Excelu."],
+  ww:"V Chatu, ve stejné konverzaci.",wp:["Na základě rešerše, našich dřívějších nabídek na SharePointu a toho, co se řešilo v e-mailech a v Teams u stávajícího objektu, navrhni rozsah služeb pro nový objekt jako tabulku: prostor, činnost, frekvence, čas provedení, poznámka. Kritické prostory naplánuj tak, aby byly hotové před začátkem pracovní doby. Vytvoř z toho sešit Excelu."],x:"Poučení z jednoho objektu se rovnou propíše do nabídky pro další."},
+ {tool:"PowerPoint",t:"Prezentace na schůzku",w:"V Chatu, ve stejné konverzaci.",p:["Vytvoř prezentaci na čtvrteční schůzku s klientem, max. 6 snímků: 1. co se stalo v budově A, 2. příčina podle dat, 3. okamžitá náprava a kontrolní režim na 4 týdny, 4. dvě varianty kapacity, 5. návrh služeb pro budovu B, 6. další kroky a termíny."],
+  ww:"V Chatu, ve stejné konverzaci. Schůzku vložte přes „/“.",wp:["Vytvoř prezentaci na /[vyberte schůzku s klientem], max. 6 snímků: 1. co se stalo, 2. příčina podle dat, 3. okamžitá náprava a kontrolní režim, 4. varianty kapacity, 5. návrh služeb pro nový objekt, 6. další kroky a termíny. Použij, co jsme prošli v tomto chatu, a doplň otevřené body z e-mailů a Teams a úkoly k zakázce z Planneru."],x:"Vygenerovanou prezentaci vždy projděte, než ji ukážete klientovi."}
+];
+const own=[
+ {t:"Přehled týdne",p:"Projdi můj kalendář, e-maily, chaty v Teams a úkoly v Planneru a To Do. Co mě tento týden čeká? Rozděl to po dnech, u každé schůzky uveď, kdo tam bude a co si mám připravit. Na konci vypiš tři největší priority."},
+ {t:"Co hoří ve schránce a v Teams",p:"Projdi moje nepřečtené e-maily a zmínky v Teams od pátku. Rozděl je na: vyžaduje moji odpověď dnes / stačí tento týden / jen pro informaci. U první skupiny napiš jednou větou, co se po mně chce, a odkaž na zdroj."},
+ {t:"Příprava na schůzku",p:"Připrav mě na schůzku /[vyberte schůzku]. Projdi e-maily, chaty a kanály v Teams s účastníky, sdílené soubory a předchozí schůzky. Shrň, co jsme řešili, co zůstalo otevřené a na co se mě pravděpodobně zeptají. Navrhni tři body, které chci na schůzce prosadit."},
+ {t:"Odpověď na e-mail",p:"Napiš odpověď na /[vyberte e-mail]. Vycházej i z navazující konverzace v Teams a ze souvisejících souborů. Tón věcný a vstřícný, potvrď termín, uveď další krok a kdo je za něj zodpovědný. Max. 5 vět."},
+ {t:"Úkoly na týden",p:"Ze všeho, co jsme teď prošli, a z mých otevřených úkolů v Planneru a To Do sestav seznam úkolů na tento týden: úkol, termín, komu to předávám. Seřaď podle priority a označ úkoly po termínu."}
+];
+const meta=[
+ {t:"Vytvoř mi skill od nuly",d:"Copilot se Vás nejdřív doptá a pak skill navrhne. Na konci dostanete testovací prompt.",p:`Chci si vytvořit skill pro úkol, který dělám opakovaně: [popište úkol, např. odpovědi na stížnosti klientů].
+
+Než skill napíšeš, polož mi nejvýš 5 otázek, jednu po druhé:
+1. Kdy se má skill použít a kdy ne?
+2. Jaké podklady mu obvykle dám?
+3. Jak má vypadat výstup (formát, délka, tón)?
+4. Co nesmí dělat nebo slibovat?
+5. Co si mám po něm vždy ověřit?
+
+Potom skill navrhni:
+- název malými písmeny bez diakritiky, slova oddělená pomlčkou,
+- popis jednou větou, která začíná „Použij, když…“,
+- postup v očíslovaných krocích,
+- pravidla, co dodržet a čemu se vyhnout,
+- přesný formát výstupu.
+
+Nakonec mi napiš jeden testovací prompt, kterým skill vyzkouším.`},
+ {t:"Udělej skill z této konverzace",d:"Použijte na konci chatu, který se Vám povedl a chcete ho příště zopakovat.",p:`Postup, který jsme teď v tomto chatu prošli, chci příště opakovat bez vysvětlování. Vytvoř z něj skill:
+- kdy ho použít (popis jednou větou „Použij, když…“),
+- jaké podklady potřebuje,
+- kroky, které jsi udělal,
+- formát výstupu, se kterým jsem byl/a spokojen/a,
+- pravidla, včetně oprav, které jsem Ti během konverzace dal/a.
+
+Vynech konkrétní jména, čísla a údaje z této konverzace, aby skill fungoval obecně. Pokud Ti něco chybí, zeptej se mě dřív, než skill uložíš.`}
+];
+const skills=[
+ {n:"odpoved-na-stiznost-klienta",t:"Odpověď na stížnost klienta",d:"Použij, když mám odpovědět klientovi na stížnost nebo reklamaci služeb (úklid, údržba, ostraha).",b:`# Odpověď na stížnost klienta
+
+## Postup
+1. Z podkladů zjisti, co se stalo, kde, kdy a kolikrát, co klient žádá a do kdy.
+2. Pokud z podkladů znáš příčinu, popiš ji jednou větou bez obviňování kolegů nebo klienta.
+3. Napiš odpověď v tomto pořadí:
+   - poděkování za upozornění a uznání problému,
+   - okamžitá náprava: co uděláme a od kdy,
+   - kontrola: jak ověříme, že náprava funguje,
+   - další krok a termín,
+   - nabídka osobní schůzky, pokud je situace vážná.
+
+## Pravidla
+- Tón věcný a vstřícný, bez přehnaných omluv. Nejvýš 8 vět.
+- Neslibuj nic, co není v podkladech (slevy, kompenzace, změny smlouvy). Místo toho napiš [doplnit].
+- Nezmiňuj interní informace, například personální potíže nebo jména zaměstnanců.
+- Pod odpověď vypiš, co si mám před odesláním ověřit.`},
+ {n:"rozbor-hlaseni-z-provozu",t:"Rozbor hlášení z provozu",d:"Použij, když přiložím tabulku hlášení, závad nebo incidentů a chci najít opakující se problémy.",b:`# Rozbor hlášení z provozu
+
+## Postup
+1. Najdi sloupce s datem, místem, kategorií, stavem a dobou vyřešení. Pokud některý chybí, řekni to.
+2. Spočítej hlášení podle místa, kategorie a dne v týdnu.
+3. Označ vzorce: stejné místo a stejný problém třikrát a víckrát, nebo stejný den v týdnu.
+4. Spočítej průměrnou dobu vyřešení podle kategorie.
+5. Vytvoř graf, ze kterého je hlavní problém vidět na první pohled.
+
+## Výstup
+- Tři hlavní zjištění, každé s konkrétními čísly.
+- Tabulka: místo | kategorie | počet | nejčastější den.
+- Dvě až tři doporučení, co změnit.
+
+## Pravidla
+- Všechno počítej z dat, nic neodhaduj. Uveď, kolik řádků jsi zpracoval.
+- Neuzavírej příčinu, kterou data nedokládají. Napiš ji jako otázku k ověření.`},
+ {n:"priprava-na-schuzku-s-klientem",t:"Příprava na schůzku s klientem",d:"Použij, když se chystám na schůzku s klientem a potřebuji vědět, co je otevřené a na co se mě zeptá.",b:`# Příprava na schůzku s klientem
+
+## Výstup (nejvýš na jednu obrazovku)
+1. Stav zakázky jednou větou.
+2. Otevřené body: co, od kdy, kdo je zodpovědný.
+3. Na co se mě klient pravděpodobně zeptá a návrh odpovědi.
+4. Tři body, které chci na schůzce prosadit.
+5. Co si vzít s sebou (čísla, dokumenty, návrhy).
+
+## Pravidla
+- U každého faktu uveď, z jakého podkladu pochází.
+- Co je nejisté nebo si odporuje, označ „k ověření“.
+- Piš stručně, v bodech, bez úvodu a závěru.`},
+ {n:"ukoly-ze-zapisu",t:"Úkoly ze zápisu",d:"Použij, když přiložím zápis z kontroly objektu, porady nebo schůzky a chci z něj seznam úkolů.",b:`# Úkoly ze zápisu
+
+## Výstup
+1. Tabulka úkolů: úkol | odpovědný | termín | priorita | zdroj (citace věty ze zápisu).
+2. Rozhodnutí, která padla.
+3. Otevřené otázky, na které nikdo neodpověděl.
+
+## Pravidla
+- Zapisuj jen úkoly, které v zápisu opravdu jsou. Nic nedomýšlej.
+- Chybí-li odpovědný nebo termín, napiš „neurčeno“.
+- Úkoly s prošlým termínem dej nahoru a označ je.`},
+ {n:"navrh-rozsahu-sluzeb",t:"Návrh rozsahu služeb pro nový objekt",d:"Použij, když připravuji rozsah úklidových nebo facility služeb pro nový objekt nebo nabídku.",b:`# Návrh rozsahu služeb pro nový objekt
+
+## Než začneš
+Pokud chybí, zeptej se na: typ objektu, plochu, počet osob, provozní dobu a zvláštní prostory (kuchyňky, sklady, recepce, venkovní plochy).
+
+## Výstup
+- Tabulka: prostor | činnost | frekvence | čas provedení | poznámka.
+- Pod tabulkou seznam předpokladů, ze kterých jsi vycházel.
+
+## Pravidla
+- Kritické prostory (kuchyňky, toalety, recepce) naplánuj tak, aby byly hotové před začátkem pracovní doby.
+- Ceny ani počty lidí neuváděj, pokud nejsou v podkladech.
+- Pokud máš zkušenosti z jiného objektu, uveď, jak se do návrhu promítly.`},
+ {n:"instrukce-pro-smenu",t:"Instrukce pro směnu",d:"Použij, když chci z dokumentu, smlouvy nebo pracovního postupu připravit srozumitelnou instrukci pro směnu.",b:`# Instrukce pro směnu
+
+## Výstup (nejvýš jedna strana)
+1. Cíl směny jednou větou.
+2. Kontrolní seznam podle prostorů, každý bod jako zaškrtávací políčko.
+3. Na co nezapomenout: bezpečnost, práce s chemií, klíče a přístupy.
+4. Komu a jak nahlásit problém.
+
+## Pravidla
+- Krátké věty v rozkazovacím způsobu, bez odborných zkratek.
+- Bezpečnostní pokyny přeber ze zdroje celé a beze změny významu.
+- Co ve zdroji chybí, nedoplňuj. Napiš [doplnit].`}
+];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const md=s=>`---\nname: ${s.n}\ndescription: ${s.d}\n---\n\n${s.b}\n`;
+const bank=[];const add=t=>(bank.push(t),bank.length-1);
+const cpBtn=i=>`<button class="chip" type="button" data-cp="${i}">Kopírovat</button>`;
+document.getElementById('steps').innerHTML=steps.map((s,k)=>`<article class="step"><div class="meta"><span class="tool ${s.tool}">${s.tool}</span><h3>Krok ${k+1}: ${esc(s.t)}</h3><p class="vA">${esc(s.w)}</p><p class="vB">${esc(s.ww)}</p></div><div><div class="vA">${s.p.map(p=>`<div class="pr">${esc(p)}</div><div class="row">${cpBtn(add(p))}</div>`).join('<div style="height:12px"></div>')}</div><div class="vB">${s.wp.map(p=>`<div class="pr">${esc(p)}</div><div class="row">${cpBtn(add(p))}</div>`).join('<div style="height:12px"></div>')}</div><p class="watch"><b>Co sledovat:</b> ${esc(s.x)}</p></div></article>`).join('');
+document.getElementById('own').innerHTML=own.map(o=>`<article class="card"><h3>${esc(o.t)}</h3><div class="pr">${esc(o.p)}</div><div class="row">${cpBtn(add(o.p))}</div></article>`).join('');
+document.getElementById('meta').innerHTML=meta.map(m=>`<article class="card featured"><span class="tag">Prompt na tvorbu skills</span><h3>${esc(m.t)}</h3><p>${esc(m.d)}</p><div class="pr">${esc(m.p)}</div><div class="row">${cpBtn(add(m.p))}</div></article>`).join('');
+const skIdx=skills.map(s=>add(md(s)));
+document.getElementById('skl').innerHTML=skills.map((s,i)=>`<article class="card"><h3>${esc(s.t)}</h3><p>${esc(s.d)}</p><details><summary><span>Zobrazit SKILL.md</span></summary><pre>${esc(md(s))}</pre></details><div class="row"><button class="chip" type="button" data-cp="${skIdx[i]}">Kopírovat</button><button class="chip dlonly" type="button" data-dl="${i}">Stáhnout SKILL.md</button></div></article>`).join('');
+const allTxt=()=>{const L=["PROMPTY Z WORKSHOPU MICROSOFT 365 COPILOT · SEYFOR",""];
+ L.push("== PONDĚLÍ PROVOZNÍHO MANAŽERA ==","(údaje v hranatých závorkách a ve fiktivních podkladech nahraďte svými)","");
+ steps.forEach((s,k)=>{L.push(`Krok ${k+1}: ${s.t} [${s.tool}]`,`S přiloženými podklady (${s.w})`);s.p.forEach(p=>L.push(p,""));L.push(`Se zapnutým Work IQ (${s.ww})`);s.wp.forEach(p=>L.push(p,""));});
+ L.push("== NA VLASTNÍCH DATECH (Work IQ zapnuté) ==","");own.forEach(o=>L.push(o.t,o.p,""));
+ L.push("== PROMPTY NA TVORBU SKILLS ==","");meta.forEach(m=>L.push(m.t,m.p,""));
+ L.push("== NÁMĚTY NA SKILLS (SKILL.md) ==","");skills.forEach(s=>L.push(md(s),"---",""));
+ return L.join("\n");};
+const toast=document.getElementById('toast');let tt;
+const say=m=>{toast.textContent=m;toast.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>toast.classList.remove('show'),2200);};
+const copy=async(text,btn)=>{try{await navigator.clipboard.writeText(text);if(btn){const o=btn.textContent;btn.textContent='Zkopírováno';btn.classList.add('done');setTimeout(()=>{btn.textContent=o;btn.classList.remove('done')},1800)}else say('Zkopírováno do schránky');}catch(e){say('Kopírování se nepovedlo, označte text a zkopírujte ho ručně.');}};
+let dl=null;
+const save=async(filename,text)=>{if(!dl)return;try{await dl.save({filename,data:new Blob([text],{type:'text/plain;charset=utf-8'})});}catch(e){say('Stažení bylo zrušeno nebo se nepovedlo.');}};
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.cp!==undefined)copy(bank[+b.dataset.cp],b);
+ else if(b.dataset.dl!==undefined){const s=skills[+b.dataset.dl];save(`${s.n}-SKILL.md`,md(s));}
+ else if(b.id==='cpAll')copy(allTxt(),null);
+ else if(b.id==='dlAll')save('Copilot-prompty.txt',allTxt());});
+const setM=w=>{document.body.classList.toggle('wiq',w);mA.setAttribute('aria-pressed',!w);mB.setAttribute('aria-pressed',w);};const mA=document.getElementById('mA'),mB=document.getElementById('mB');mA.addEventListener('click',()=>setM(false));mB.addEventListener('click',()=>setM(true));
+if(window.claude&&claude.use){claude.use('downloads').then(d=>{if(d){dl=d;document.body.classList.add('hasdl');}}).catch(()=>{});}
+}
+</script>
+</body>
+</html>
